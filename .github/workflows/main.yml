@@ -9,35 +9,35 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Récupérer le code source
       - name: Télécharger le projet
         uses: actions/checkout@v4
 
-      # Installer Java
       - name: Configurer Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      # Installer Android SDK
       - name: Configurer Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
 
-      # Compiler le projet Android
-      - name: Construire APK debug
+      - name: Installer les composants Android
+        run: |
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Vérifier Gradle Wrapper
         working-directory: Android/KPACompanion
         run: |
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
+          ls -la
+          chmod +x gradlew
 
-      # Publier le fichier APK
-      - name: Télécharger APK
+      - name: Construire APK debug
+        working-directory: Android/KPACompanion
+        run: ./gradlew assembleDebug
+
+      - name: Publier APK
         uses: actions/upload-artifact@v4
         with:
           name: KPA-Mobile-APK
